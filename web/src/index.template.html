@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070914">
+<title>Кварц</title>
+<style>
+/*__FONTS__*/
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="bg">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <canvas id="bgfx"></canvas>
+  <div class="vignette"></div>
+</div>
+
+<div id="app">
+
+  <!-- ИГРА -->
+  <section id="game" class="screen hidden">
+    <header id="hud">
+      <button class="panel pocket" id="pocketBtn" aria-label="Карман">
+        <span class="lbl">КАРМАН</span><canvas id="pocketCv"></canvas>
+      </button>
+      <div class="scorebox">
+        <div class="lbl" id="modeLbl">МАРАФОН</div>
+        <div id="score">0</div>
+        <div class="sub"><span id="subA">УРОВЕНЬ 1</span><i></i><span id="subB">0 рядов</span></div>
+        <div id="lvlBar"><b id="lvlFill"></b></div>
+      </div>
+      <div class="panel next">
+        <span class="lbl">ДАЛЬШЕ</span><canvas id="nextCv"></canvas>
+      </div>
+    </header>
+
+    <div id="boardWrap">
+      <canvas id="board"></canvas>
+      <div id="pops"></div>
+      <div id="banner"></div>
+      <div id="count"></div>
+    </div>
+
+    <footer id="bar">
+      <button id="pauseBtn" class="ibtn" aria-label="Пауза">
+        <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/></svg>
+      </button>
+      <div id="energy" class="nogest">
+        <div id="energyFill"></div>
+        <span id="energyLbl">ЗАРЯД</span>
+      </div>
+      <button id="meteorBtn" aria-label="Метеор">
+        <svg viewBox="0 0 24 24"><circle cx="15.5" cy="15.5" r="5.2"/><path d="M3 3l6.2 6.2M9.5 2.5l3.6 6.2M2.5 9.5l6.2 3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </footer>
+
+    <div id="pad" class="hidden">
+      <button data-k="left" aria-label="Влево"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <button data-k="right" aria-label="Вправо"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
+      <button data-k="rot" aria-label="Повернуть"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.3-5.2M19 4v4.2h-4.2" /></svg></button>
+      <button data-k="down" aria-label="Вниз"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" /></svg></button>
+      <button data-k="drop" aria-label="Сбросить"><svg viewBox="0 0 24 24"><path d="M12 3v11M6.5 9.5L12 15l5.5-5.5M5 20h14" /></svg></button>
+    </div>
+  </section>
+
+  <!-- МЕНЮ -->
+  <section id="menu" class="screen">
+    <div class="menu-in">
+      <div class="brand">
+        <canvas id="emblem"></canvas>
+        <h1>КВАРЦ</h1>
+        <p class="tag">Собирай ряды — пусть сойдёт лавина</p>
+      </div>
+      <div class="modes">
+        <button class="mode cont hidden" id="contBtn">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+          <span class="tx"><b>Продолжить</b><small id="contInfo"></small></span>
+        </button>
+        <button class="mode m1" data-mode="marathon">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tx"><b>Марафон</b><small>Камни падают всё быстрее</small></span>
+          <span class="rec" id="recMarathon"></span>
+        </button>
+        <button class="mode m2" data-mode="sprint">
+          <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 13.5V9.5M9.5 3h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+          <span class="tx"><b>Спринт</b><small>30 рядов на время</small></span>
+          <span class="rec" id="recSprint"></span>
+        </button>
+        <button class="mode m3" data-mode="zen">
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 4c3 3 3 6 0 8.500c-3-2.500-3-5.500 0-8.500zM4.500 11c3.800-.6 6.200 1 7.500 4.500C8 16.500 5.500 15 4.500 11zM19.500 11c-3.800-.6-6.200 1-7.500 4.500 4 1 6.500-.5 7.500-4.500zM6 19.500h12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="tx"><b>Дзен</b><small>Без спешки и без проигрыша</small></span>
+          <span class="rec" id="recZen"></span>
+        </button>
+      </div>
+      <div class="menu-foot">
+        <button class="chip" id="helpBtn"><svg viewBox="0 0 24 24"><path d="M9 9.200a3 3 0 1 1 4.600 2.500c-1 .7-1.600 1.300-1.600 2.500M12 17.800v.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Как играть</button>
+        <button class="chip" id="setBtn"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Настройки</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПАУЗА -->
+  <section id="pause" class="overlay hidden">
+    <div class="sheet">
+      <h2>Пауза</h2>
+      <button class="btn primary" id="resumeBtn">Продолжить</button>
+      <button class="btn" id="restartBtn">Начать заново</button>
+      <button class="btn" id="pauseSetBtn">Настройки</button>
+      <button class="btn ghost" id="quitBtn">В меню</button>
+    </div>
+  </section>
+
+  <!-- ИТОГИ -->
+  <section id="over" class="overlay hidden">
+    <div class="sheet">
+      <div class="badge hidden" id="recBadge">Новый рекорд</div>
+      <h2 id="overTitle">Игра окончена</h2>
+      <div class="big" id="overScore">0</div>
+      <div class="bigsub" id="overSub"></div>
+      <div class="stats" id="overStats"></div>
+      <button class="btn primary" id="againBtn">Ещё раз</button>
+      <button class="btn ghost" id="overMenuBtn">В меню</button>
+    </div>
+  </section>
+
+  <!-- НАСТРОЙКИ -->
+  <section id="settings" class="overlay hidden">
+    <div class="sheet">
+      <h2>Настройки</h2>
+      <label class="row"><span>Звуки</span><input type="checkbox" id="optSfx"><i></i></label>
+      <label class="row"><span>Музыка</span><input type="checkbox" id="optMusic"><i></i></label>
+      <label class="row"><span>Вибрация</span><input type="checkbox" id="optVibro"><i></i></label>
+      <label class="row"><span>Тень камня<small>показывает, куда он упадёт</small></span><input type="checkbox" id="optGhost"><i></i></label>
+      <label class="row"><span>Кнопки на экране<small>вместе с жестами</small></span><input type="checkbox" id="optPad"><i></i></label>
+      <button class="btn primary" id="setClose">Готово</button>
+      <div class="ver" id="verLbl">Кварц 1.0</div>
+    </div>
+  </section>
+
+  <!-- КАК ИГРАТЬ -->
+  <section id="help" class="overlay hidden">
+    <div class="sheet wide">
+      <h2>Как играть</h2>
+      <div class="hrow"><span class="hi"><svg viewBox="0 0 48 32"><path d="M10 16h28M14 11l-5 5 5 5M34 11l5 5-5 5"/></svg></span><p><b>Ведите пальцем</b> влево и вправо — камень идёт следом.</p></div>
+      <div class="hrow"><span class="hi"><svg viewBox="0 0 48 32"><circle cx="24" cy="16" r="5"/><circle cx="24" cy="16" r="10" opacity=".45"/></svg></span><p><b>Тап</b> — поворот. По левой половине экрана — в обратную сторону.</p></div>
+      <div class="hrow"><span class="hi"><svg viewBox="0 0 48 32"><path d="M24 5v22M18 21l6 6 6-6"/></svg></span><p><b>Ведите вниз</b> — камень ускоряется. <b>Резкий взмах вниз</b> — падает сразу.</p></div>
+      <div class="hrow"><span class="hi"><svg viewBox="0 0 48 32"><path d="M24 27V5M18 11l6-6 6 6"/></svg></span><p><b>Взмах вверх</b> или тап по карману — отложить камень на потом.</p></div>
+      <div class="hrow"><span class="hi"><canvas id="helpCv1" width="96" height="64"></canvas></span><p>Соберите <b>ряд целиком</b> — он расколется. Осколки камней упадут и могут собрать новые ряды: это <b>лавина</b>, очки умножаются.</p></div>
+      <div class="hrow"><span class="hi"><canvas id="helpCv2" width="96" height="64"></canvas></span><p><b>Кристаллы</b> в камнях копят заряд. Полный заряд — кнопка <b>метеора</b>: он выбивает воронку в завале.</p></div>
+      <button class="btn primary" id="helpClose">Понятно</button>
+    </div>
+  </section>
+
+</div>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

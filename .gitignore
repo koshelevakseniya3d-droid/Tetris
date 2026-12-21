@@ -1,0 +1,12 @@
+# сборка
+build/
+android/assets/index.html
+shots/
+node_modules/
+
+# ключ подписи и пароль — никогда не в репозиторий
+*.jks
+*.keystore
+*.p12
+password.txt
+keystore/
